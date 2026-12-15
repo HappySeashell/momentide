@@ -51,14 +51,14 @@ new Artitalk({
 ### 开发、测试与构建
 
 ```bash
-npm ci
-npm run typecheck
-npm test
-npm run build
+pnpm install --frozen-lockfile
+pnpm run typecheck
+pnpm test
+pnpm run build
 npm pack --dry-run
 ```
 
-`npm run build` 在 `dist/` 生成浏览器 IIFE、ESM 和独立 CSS。博客将精确版本的压缩 IIFE 与 CSS 固定保存在同源 `/vendor/momentide/0.1.0/` 下。若未来改用 CDN，应固定 Release 版本和完整性信息，不能引用 `latest` 或可变分支。
+`pnpm run build` 在 `dist/` 生成浏览器 IIFE、ESM 和独立 CSS。博客将精确版本的压缩 IIFE 与 CSS 固定保存在同源 `/vendor/momentide/0.1.0/` 下。若未来改用 CDN，应固定 Release 版本和完整性信息，不能引用 `latest` 或可变分支。
 
 ## English
 
@@ -109,14 +109,14 @@ For local development, use `http://127.0.0.1:3000` as `serverURL` and Cloudflare
 ### Development, testing, and builds
 
 ```bash
-npm ci
-npm run typecheck
-npm test
-npm run build
+pnpm install --frozen-lockfile
+pnpm run typecheck
+pnpm test
+pnpm run build
 npm pack --dry-run
 ```
 
-`npm run build` creates browser IIFE files, an ESM module, and standalone CSS under `dist/`. The blog vendors the exact minified IIFE and CSS release under the same-origin `/vendor/momentide/0.1.0/` path. If a CDN is introduced later, pin an exact release and integrity metadata; never reference `latest` or a mutable branch.
+`pnpm run build` creates browser IIFE files, an ESM module, and standalone CSS under `dist/`. The blog vendors the exact minified IIFE and CSS release under the same-origin `/vendor/momentide/0.1.0/` path. If a CDN is introduced later, pin an exact release and integrity metadata; never reference `latest` or a mutable branch.
 
 ## Attribution and license
 

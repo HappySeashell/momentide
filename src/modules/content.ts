@@ -23,7 +23,7 @@ function getUserBackgroundColor (userKey: unknown, color1: string, color2: strin
 }
 
 function getUserBackgroundAttributes (userKey: unknown, color1: string, color2: string, userColor?: string): string {
-  const backgroundColor = userColor || getUserBackgroundColor(userKey, color1, color2);
+  const backgroundColor = userColor && /^#[a-f0-9]{6}$/i.test(userColor) ? userColor : getUserBackgroundColor(userKey, color1, color2);
   return ' data-user-background style="--artitalk-user-background:' + backgroundColor + '"';
 }
 
@@ -254,7 +254,7 @@ atEvery.prototype.seeContent = function (pageNum, option) {
       location.reload();
       return;
     }
-    const shuoshuoContentHtml = ArtitalkSanitizer.markdownToHtml(shuoshuoContent);
+    const shuoshuoContentHtml = ArtitalkSanitizer.markdownToHtml(shuoshuoContent, true);
     atEditOver.set('atContentHtml', shuoshuoContentHtml);
     atEditOver.save().then(function () {
       location.reload();
@@ -272,7 +272,7 @@ atEvery.prototype.seeContent = function (pageNum, option) {
     fadeIn('lazy');
     let comContent = requiredElement<HTMLTextAreaElement>('neirong').value;
     const atComment = ArtitalkData.commentById();
-    comContent = ArtitalkI18n.translateEmojis(comContent, atEmoji) || '';
+    comContent = ArtitalkI18n.translateEmojis(comContent, atEmoji, true) || '';
     const atCommentHtml = ArtitalkSanitizer.markdownToHtml(comContent);
     const currentUser = ArtitalkData.currentUser();
     const comEmail = requiredElement<HTMLInputElement>('email').value.trim().toLowerCase();

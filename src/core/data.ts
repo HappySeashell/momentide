@@ -42,7 +42,7 @@ const ArtitalkData: ArtitalkData = {
     }
 
     currentUser.attributes = Object.assign({}, currentUser.attributes, attributes);
-    if (window.localStorage) window.localStorage.setItem('artitalk:currentUser', JSON.stringify(currentUser));
+    if (window.sessionStorage) window.sessionStorage.setItem('artitalk:currentUser', JSON.stringify(currentUser));
     return Promise.resolve(currentUser);
   },
   createTalk: function (): ArtitalkRecord {

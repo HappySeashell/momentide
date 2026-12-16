@@ -50,15 +50,6 @@ interface ClientConstructor {
   new (): ClientResult;
 }
 
-interface ShowdownConverter {
-  setOption(name: string, value: unknown): void;
-  makeHtml(markdown: string): string;
-}
-
-interface ShowdownStatic {
-  Converter: new () => ShowdownConverter;
-}
-
 interface ArtitalkSvgModule {
   render(name: string, values?: Record<string, string | number>): string;
 }
@@ -79,7 +70,8 @@ interface Window {
 
 declare const AV: AVNamespace;
 declare const Client: ClientConstructor;
-declare const showdown: ShowdownStatic;
+declare const MarkdownIt: new (options: { html: boolean }) => { render(source: string): string };
+declare const DOMPurify: { sanitize(source: string, config: Record<string, unknown>): string };
 declare const ArtitalkLocales: Record<string, ArtitalkMessages>;
 declare const ArtitalkSvg: ArtitalkSvgModule;
 declare const ArtitalkTemplates: ArtitalkTemplateModule;

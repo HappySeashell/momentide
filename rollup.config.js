@@ -25,7 +25,6 @@ const sourceFiles = [
   firstPartySource('src/plugins/artitalk-av'),
   firstPartySource('src/plugins/browser'),
   'src/plugins/md5.js',
-  'src/plugins/showdown.min.js',
   firstPartySource('src/core/version'),
   firstPartySource('src/core/emoji'),
   localeModulePath,
@@ -149,7 +148,7 @@ function transpileGlobalScript () {
         this.error(typescript.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
       }
 
-      return { code: result.outputText, map: null };
+      return { code: `import MarkdownIt from "markdown-it";\nimport DOMPurify from "dompurify";\n` + result.outputText, map: null };
     }
   };
 }
@@ -176,12 +175,14 @@ module.exports = [
       {
         file: 'dist/js/artitalk.esm.js',
         format: 'es',
-        outro: exposeGlobals
+        outro: exposeGlobals + ' export { Artitalk };'
       }
     ],
     plugins: [
       orderedGlobalSources(),
-      transpileGlobalScript()
+      transpileGlobalScript(),
+      require('@rollup/plugin-node-resolve').nodeResolve({ browser: true }),
+      require('@rollup/plugin-commonjs')()
     ]
   },
   {

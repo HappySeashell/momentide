@@ -179,7 +179,7 @@ atEvery.prototype._init = function () {
     fadeIn('shade');
     if (currentUser) {
       fadeIn('userinfo');
-      requiredElement('status').innerHTML = loggedIn + ':\t' + currentUser.attributes.username;
+      requiredElement('status').textContent = loggedIn + ':\t' + currentUser.attributes.username;
       userBackgroundColor.value = currentUser.attributes.backgroundColor || getUserBackgroundColor(currentUser.id, color1, color2);
       userBackgroundColorStatus.innerHTML = '';
       fadeIn('tui');
@@ -314,7 +314,7 @@ atEvery.prototype._init = function () {
     const shuoshuoContentMd = shuoshuoContent;
     atObject.set('atContentMd', shuoshuoContentMd);
     shuoshuoContent = ArtitalkI18n.translateEmojis(shuoshuoContent, atEmoji) || '';
-    const shuoshuoContentHtml = ArtitalkSanitizer.markdownToHtml(shuoshuoContent);
+    const shuoshuoContentHtml = ArtitalkSanitizer.markdownToHtml(shuoshuoContent, true);
     const atAvatar = typeof (currentUser.attributes.img) === 'undefined' ? 'https://fastly.jsdelivr.net/gh/drew233/cdn/logol.png' : currentUser.attributes.img;
     // alert(deFaultavatar);
     const userClient = new Client();
@@ -341,8 +341,9 @@ atEvery.prototype._init = function () {
   };
   clickPre.onclick = function () {
     let unPre = requiredElement<HTMLTextAreaElement>('neirong').value;
-    unPre = ArtitalkI18n.translateEmojis(unPre, atEmoji) || '';
-    const finishPre = ArtitalkSanitizer.markdownToHtml(unPre);
+    const authorPreview = !!ArtitalkData.currentUser() && requiredElement('commentSave').style.display === 'none';
+    unPre = ArtitalkI18n.translateEmojis(unPre, atEmoji, !authorPreview) || '';
+    const finishPre = ArtitalkSanitizer.markdownToHtml(unPre, authorPreview);
     requiredElement('preview').innerHTML = finishPre;
   };
   deleteSus.onclick = function () {

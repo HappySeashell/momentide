@@ -110,7 +110,7 @@ interface ArtitalkDom {
 interface ArtitalkI18n {
   normalizeLanguage(language: unknown): string;
   getMessages(language: unknown): ArtitalkMessages;
-  translateEmojis(content: string | undefined, customEmojis?: ArtitalkEmojiMap): string | undefined;
+  translateEmojis(content: string | undefined, customEmojis?: ArtitalkEmojiMap, markdown?: boolean): string | undefined;
 }
 
 interface ArtitalkUploadResponse {
@@ -121,7 +121,7 @@ interface ArtitalkUploadResponse {
 
 interface ArtitalkSanitizer {
   sanitizeHtml(html: string | undefined | null): string;
-  markdownToHtml(markdown: string): string;
+  markdownToHtml(markdown: string, administrator?: boolean): string;
 }
 
 interface ArtitalkInstance {

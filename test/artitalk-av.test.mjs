@@ -9,13 +9,14 @@ function harness () {
   const script = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText;
   const requests = [];
   const data = new Map();
-  const localStorage = {
+  const sessionStorage = {
     getItem: key => data.get(key) || null,
     setItem: (key, value) => data.set(key, value),
     removeItem: key => data.delete(key)
   };
   const window = {
-    localStorage,
+    sessionStorage,
+    localStorage: { removeItem: key => assert.equal(key, 'artitalk:currentUser') },
     fetch: async (url, options = {}) => {
       requests.push({ url, options });
       const path = new URL(url).pathname;
@@ -56,4 +57,22 @@ test('administrator writes carry the session and logout revokes before clearing 
   await window.AV.User.logOut();
   assert.equal(requests[2].options.headers['X-LC-Session'], 'session-secret');
   assert.equal(data.has('artitalk:currentUser'), false);
+});
+
+test('logged-in reads are public; expired writes and failed logout clear tab state', async () => {
+  const { window, requests } = harness();
+  const { User, Query, Object: Record } = window.AV;
+  await User.logIn('admin', 'password');
+  await new Query('shuoshuo').find();
+  assert.equal(requests.at(-1).options.headers['X-LC-Session'], undefined);
+  const fetch = window.fetch;
+  window.fetch = async () => ({ status: 401, ok: false, json: async () => ({}) });
+  const Talk = Record.extend('shuoshuo');
+  await assert.rejects(new Talk().save());
+  assert.equal(User.current(), null);
+  window.fetch = fetch;
+  await User.logIn('admin', 'password');
+  window.fetch = async () => { throw new Error('offline'); };
+  await assert.rejects(User.logOut());
+  assert.equal(User.current(), null);
 });

@@ -13,8 +13,8 @@ Momentide 是基于 MIT 许可 [Artitalk](https://github.com/ArtitalkJS/Artitalk
 IIFE 与独立 CSS：
 
 ```html
-<link rel="stylesheet" href="/vendor/momentide/0.1.0/artitalk.min.css">
-<script src="/vendor/momentide/0.1.0/artitalk.min.js"></script>
+<link rel="stylesheet" href="/vendor/momentide/0.1.1/artitalk.min.css">
+<script src="/vendor/momentide/0.1.1/artitalk.min.js"></script>
 <div id="artitalk_main"></div>
 <script>
 new Artitalk({
@@ -42,6 +42,7 @@ new Artitalk({
 
 ### 安全与兼容改动
 
+- 使用 markdown-it 和 DOMPurify；访客评论禁用原始 HTML。会话仅保存在当前标签页，升级后重新登录。
 - 管理员写操作携带可撤销的 `X-LC-Session`，注销会先让服务器撤销会话。
 - 匿名评论携带一次性 Turnstile 响应、蜜罐字段和客户端幂等键，避免重复提交。
 - 邮箱只在浏览器中规范化并转换为小写 MD5，用于头像；原始邮箱不发送到服务器。
@@ -58,7 +59,7 @@ pnpm run build
 npm pack --dry-run
 ```
 
-`pnpm run build` 在 `dist/` 生成浏览器 IIFE、ESM 和独立 CSS。博客将精确版本的压缩 IIFE 与 CSS 固定保存在同源 `/vendor/momentide/0.1.0/` 下。若未来改用 CDN，应固定 Release 版本和完整性信息，不能引用 `latest` 或可变分支。
+`pnpm run build` 在 `dist/` 生成浏览器 IIFE、ESM 和独立 CSS。博客将精确版本的压缩 IIFE 与 CSS 固定保存在同源 `/vendor/momentide/0.1.1/` 下。若未来改用 CDN，应固定 Release 版本和完整性信息，不能引用 `latest` 或可变分支。
 
 ## English
 
@@ -71,8 +72,8 @@ The project preserves `new Artitalk(...)`, the primary DOM class names, and UI b
 IIFE and standalone CSS:
 
 ```html
-<link rel="stylesheet" href="/vendor/momentide/0.1.0/artitalk.min.css">
-<script src="/vendor/momentide/0.1.0/artitalk.min.js"></script>
+<link rel="stylesheet" href="/vendor/momentide/0.1.1/artitalk.min.css">
+<script src="/vendor/momentide/0.1.1/artitalk.min.js"></script>
 <div id="artitalk_main"></div>
 <script>
 new Artitalk({
@@ -100,6 +101,7 @@ For local development, use `http://127.0.0.1:3000` as `serverURL` and Cloudflare
 
 ### Security and compatibility changes
 
+- Markdown-it and DOMPurify render content; guest HTML is disabled. Sessions are tab-scoped; sign in again after upgrading.
 - Administrator writes carry a revocable `X-LC-Session`; logout revokes the server session before local state is cleared.
 - Anonymous comments carry a one-time Turnstile response, a honeypot field, and a client idempotency key.
 - Email is normalized and converted to lowercase MD5 in the browser for avatar lookup; raw email is never sent to the server.
@@ -116,7 +118,7 @@ pnpm run build
 npm pack --dry-run
 ```
 
-`pnpm run build` creates browser IIFE files, an ESM module, and standalone CSS under `dist/`. The blog vendors the exact minified IIFE and CSS release under the same-origin `/vendor/momentide/0.1.0/` path. If a CDN is introduced later, pin an exact release and integrity metadata; never reference `latest` or a mutable branch.
+`pnpm run build` creates browser IIFE files, an ESM module, and standalone CSS under `dist/`. The blog vendors the exact minified IIFE and CSS release under the same-origin `/vendor/momentide/0.1.1/` path. If a CDN is introduced later, pin an exact release and integrity metadata; never reference `latest` or a mutable branch.
 
 ## Attribution and license
 

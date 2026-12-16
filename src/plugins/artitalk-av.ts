@@ -64,13 +64,15 @@
   let config: ApiConfig = { serverURL: '' };
   const storageKey = 'artitalk:currentUser';
 
+  global.localStorage.removeItem(storageKey);
+
   function storedUser (): AVUser | null {
-    const raw = global.localStorage && global.localStorage.getItem(storageKey);
+    const raw = global.sessionStorage && global.sessionStorage.getItem(storageKey);
     if (!raw) return null;
     try {
       return JSON.parse(raw) as AVUser;
     } catch {
-      global.localStorage.removeItem(storageKey);
+      global.sessionStorage.removeItem(storageKey);
       return null;
     }
   }
@@ -87,12 +89,15 @@
   function request<T> (path: string, options?: RequestOptions): Promise<T> {
     options = options || {};
     options.headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
+    const token = options.authenticated ? storedUser()?.sessionToken : undefined;
     if (options.authenticated) {
-      const token = storedUser()?.sessionToken;
       if (token) (options.headers as Record<string, string>)['X-LC-Session'] = token;
     }
     delete options.authenticated;
     return global.fetch(apiUrl(path, options.params), options).then(function (response): Promise<T> {
+      if (response.status === 401 && token && token === storedUser()?.sessionToken) {
+        global.sessionStorage.removeItem(storageKey);
+      }
       return response.json().then(function (json: T & { error?: string }): T {
         if (!response.ok) {
           const error = new Error(json.error || 'Request failed') as Error & { rawMessage?: string };
@@ -232,13 +237,15 @@
             attributes: Object.assign({}, raw.attributes || {}, { username: raw.username || raw.attributes?.username }),
             sessionToken: raw.sessionToken
           } as AVUser;
-          if (global.localStorage) global.localStorage.setItem(storageKey, JSON.stringify(user));
+          if (global.sessionStorage) global.sessionStorage.setItem(storageKey, JSON.stringify(user));
           return user;
         });
       },
       logOut: function (): Promise<void> {
-        return request<void>('/logout', { method: 'POST', authenticated: true }).then(function (): void {
-          if (global.localStorage) global.localStorage.removeItem(storageKey);
+        const clear = (): void => global.sessionStorage.removeItem(storageKey);
+        return request<void>('/logout', { method: 'POST', authenticated: true }).then(clear, error => {
+          clear();
+          throw error;
         });
       }
     },

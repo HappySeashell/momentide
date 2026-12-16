@@ -1,6 +1,6 @@
 {
   "name": "@happyseashell/momentide",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "engines": {
     "node": "24.x"
   },
@@ -34,18 +34,25 @@
     "url": "git+https://github.com/HappySeashell/momentide.git"
   },
   "devDependencies": {
-    "@rollup/plugin-terser": "^1.0.0",
-    "cssnano": "^8.0.2",
+    "@rollup/plugin-commonjs": "29.1.2",
+    "@rollup/plugin-node-resolve": "16.1.0",
+    "@rollup/plugin-terser": "^1.1.0",
+    "cssnano": "^8.0.10",
     "eslint": "10.10.0",
-    "globals": "^17.6.0",
+    "globals": "^17.15.0",
+    "jsdom": "31.3.0",
     "postcss": "8.5.28",
-    "rollup": "^4.62.2",
-    "sass": "^1.93.2",
+    "rollup": "^4.71.0",
+    "sass": "^1.109.0",
     "typescript": "5.9.3",
     "typescript-eslint": "8.74.0"
   },
   "publishConfig": {
     "access": "public"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.29.0",
+  "dependencies": {
+    "dompurify": "3.5.1",
+    "markdown-it": "15.1.0"
+  }
 }

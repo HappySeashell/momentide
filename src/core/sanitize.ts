@@ -5,6 +5,7 @@ var ArtitalkSanitizer: ArtitalkSanitizer = (function (): ArtitalkSanitizer {
     br: [],
     code: [],
     del: [],
+    s: [],
     em: [],
     h1: [], h2: [], h3: [], h4: [], h5: [], h6: [],
     hr: [],
@@ -20,7 +21,10 @@ var ArtitalkSanitizer: ArtitalkSanitizer = (function (): ArtitalkSanitizer {
     th: [],
     thead: [],
     tr: [],
-    ul: []
+    ul: [],
+    video: ['src', 'poster', 'controls', 'width', 'height'],
+    audio: ['src', 'controls'],
+    source: ['src', 'type']
   };
   const discardTags: Record<string, boolean> = { base: true, embed: true, iframe: true, link: true, math: true, meta: true, object: true, script: true, style: true, svg: true };
 
@@ -32,8 +36,11 @@ var ArtitalkSanitizer: ArtitalkSanitizer = (function (): ArtitalkSanitizer {
   }
 
   function sanitizeHtml (html: string | undefined | null): string {
+    const purified = DOMPurify.sanitize(String(html || ''), {
+      ALLOWED_TAGS: Object.keys(allowedTags), ALLOW_DATA_ATTR: false, ALLOW_ARIA_ATTR: false
+    });
     const parser = new DOMParser();
-    const source = parser.parseFromString(String(html || ''), 'text/html');
+    const source = parser.parseFromString(purified, 'text/html');
     const output = document.createElement('div');
 
     function copyNodes (from: Node, to: Node): void {
@@ -57,9 +64,13 @@ var ArtitalkSanitizer: ArtitalkSanitizer = (function (): ArtitalkSanitizer {
           if (!element.hasAttribute(attribute)) return;
           const value = element.getAttribute(attribute);
           if (value === null) return;
-          if ((attribute === 'href' && !isSafeUrl(value, false)) || (attribute === 'src' && !isSafeUrl(value, true))) return;
+          if ((attribute === 'href' && !isSafeUrl(value, false)) || ((attribute === 'src' || attribute === 'poster') && !isSafeUrl(value, tag === 'img'))) return;
           clean.setAttribute(attribute, value);
         });
+        if (tag === 'video' || tag === 'audio') {
+          clean.setAttribute('controls', '');
+          clean.setAttribute('preload', 'none');
+        }
         copyNodes(node, clean);
         to.appendChild(clean);
       });
@@ -69,10 +80,11 @@ var ArtitalkSanitizer: ArtitalkSanitizer = (function (): ArtitalkSanitizer {
     return output.innerHTML;
   }
 
-  function markdownToHtml (markdown: string): string {
-    const converter = new showdown.Converter();
-    converter.setOption('strikethrough', 1);
-    return sanitizeHtml(converter.makeHtml(markdown));
+  const author = new MarkdownIt({ html: true });
+  const guest = new MarkdownIt({ html: false });
+
+  function markdownToHtml (markdown: string, administrator = false): string {
+    return sanitizeHtml((administrator ? author : guest).render(markdown));
   }
 
   return { sanitizeHtml: sanitizeHtml, markdownToHtml: markdownToHtml };
